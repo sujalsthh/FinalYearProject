@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Resume Screening{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: {
+      // FYP palette: Bright Orange / Grandpa Orange / Live Green / Grey-Blue-Green
+      brand: { 50:'#fff2ec',100:'#ffe2d5',200:'#ffc9b3',300:'#ffb766',500:'#ff6a3d',600:'#f43a09',700:'#c72f07' },
+      mint:  { 50:'#edfbf3',100:'#c2edda',200:'#a8e4c6',400:'#68d388',500:'#68d388',600:'#46bd6e',700:'#2f9c57' },
+    } } } }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+  <nav class="bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
+      <a href="{{ url_for('home') }}" class="flex items-center gap-2 font-semibold text-brand-600">
+        <span class="inline-block w-7 h-7 rounded-lg bg-brand-600 text-white grid place-items-center text-sm">R</span>
+        FairScreen
+      </a>
+      <div class="flex items-center gap-3 text-sm">
+        {% if user %}
+          <span class="text-slate-500">
+            {{ user['username'] }}
+            <span class="ml-1 px-2 py-0.5 rounded-full text-xs
+              {{ 'bg-brand-50 text-brand-700' if user['role']=='hr' else 'bg-mint-50 text-mint-700' }}">
+              {{ 'Hiring Manager' if user['role']=='hr' else 'Candidate' }}
+            </span>
+          </span>
+          <a href="{{ url_for('logout') }}" class="text-slate-500 hover:text-brand-600">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}" class="text-slate-600 hover:text-brand-600">Login</a>
+          <a href="{{ url_for('register') }}" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white hover:bg-brand-700">Sign up</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="mb-3 px-4 py-2.5 rounded-lg text-sm border
+          {% if cat=='error' %}bg-brand-50 border-brand-200 text-brand-700
+          {% elif cat=='success' %}bg-mint-50 border-mint-200 text-mint-700
+          {% else %}bg-brand-50 border-brand-100 text-brand-700{% endif %}">
+          {{ msg }}
+        </div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 py-6 text-xs text-slate-400">
+    Bias-Reduced Resume Screening System &middot; Academic prototype (FYP)
+  </footer>
+</body>
+</html>
+
+

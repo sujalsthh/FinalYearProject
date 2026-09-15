@@ -1,0 +1,21 @@
+# Personal/sensitive data
+webapp/uploads/
+sample_cvs/
+
+# Database
+webapp/app
+webapp/*.db
+
+# Python artifacts
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Environment
+venv/
+env/
+.env
+
+# OS/editor clutter
+.DS_Store
+.vscode/

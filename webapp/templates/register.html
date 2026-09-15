@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto mt-10">
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+    <h1 class="text-xl font-semibold text-slate-800 mb-1">Create your account</h1>
+    <p class="text-sm text-slate-500 mb-6">Choose your role to get started.</p>
+    <form method="post" class="space-y-4" id="reg-form">
+      <div>
+        <label class="block text-sm font-medium text-slate-600 mb-1">I am a</label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="cursor-pointer">
+            <input type="radio" name="role" value="candidate" class="peer hidden" checked onchange="toggleCompany()">
+            <div class="px-3 py-2.5 rounded-lg border text-center text-sm peer-checked:border-mint-500 peer-checked:bg-mint-50 peer-checked:text-mint-700 border-slate-300">Candidate</div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="role" value="hr" class="peer hidden" onchange="toggleCompany()">
+            <div class="px-3 py-2.5 rounded-lg border text-center text-sm peer-checked:border-brand-500 peer-checked:bg-brand-50 peer-checked:text-brand-700 border-slate-300">Hiring Manager</div>
+          </label>
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-600 mb-1">Username</label>
+        <input name="username" required class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+      </div>
+      <div id="company-field" class="hidden">
+        <label class="block text-sm font-medium text-slate-600 mb-1">Company name</label>
+        <input name="company" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-600 mb-1">Password</label>
+        <input name="password" type="password" required class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+      </div>
+      <button class="w-full py-2.5 rounded-lg bg-brand-600 text-white font-medium hover:bg-brand-700">Create account</button>
+    </form>
+    <p class="text-sm text-slate-500 mt-5 text-center">
+      Already have an account? <a href="{{ url_for('login') }}" class="text-brand-600 font-medium hover:underline">Log in</a>
+    </p>
+  </div>
+</div>
+<script>
+  function toggleCompany() {
+    const isHr = document.querySelector('input[name=role]:checked').value === 'hr';
+    document.getElementById('company-field').classList.toggle('hidden', !isHr);
+  }
+</script>
+{% endblock %}
+

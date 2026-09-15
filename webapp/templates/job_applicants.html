@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Applicants{% endblock %}
+{% block content %}
+
+<a href="{{ url_for('hr_dashboard') }}" class="text-sm text-slate-500 hover:text-brand-600">&larr; Back to dashboard</a>
+
+<div class="bg-white rounded-xl border border-slate-200 p-5 mt-3 mb-5">
+  <h1 class="text-xl font-semibold text-slate-800">{{ job['title'] }}</h1>
+  <p class="text-sm text-slate-500">{{ job['company'] }} &middot; {{ job['target_role'] }}</p>
+  <div class="mt-3 flex flex-wrap gap-1.5">
+    {% for s in job['required_skills'].split(',') %}
+      <span class="px-2 py-0.5 rounded-md text-xs bg-slate-100 text-slate-600">{{ s.strip() }}</span>
+    {% endfor %}
+  </div>
+  <p class="text-xs text-slate-400 mt-3">
+    Candidates are shown <b>anonymized</b> (no name, university or gender) and ranked by fit score &mdash; the bias-reduction guarantee.
+  </p>
+</div>
+
+<div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+  <h2 class="text-lg font-semibold text-slate-800">Ranked Shortlist
+    <span class="text-sm font-normal text-slate-400">(showing {{ apps|length }})</span>
+  </h2>
+  <div class="inline-flex rounded-lg border border-slate-200 overflow-hidden text-sm">
+    <a href="{{ url_for('job_applicants', job_id=job['id'], show='eligible') }}"
+       class="px-3 py-1.5 {{ 'bg-brand-600 text-white' if show=='eligible' else 'bg-white text-slate-600 hover:bg-slate-50' }}">
+      Eligible only ({{ n_elig }})
+    </a>
+    <a href="{{ url_for('job_applicants', job_id=job['id'], show='all') }}"
+       class="px-3 py-1.5 border-l border-slate-200 {{ 'bg-brand-600 text-white' if show=='all' else 'bg-white text-slate-600 hover:bg-slate-50' }}">
+      Show all ({{ n_total }})
+    </a>
+  </div>
+</div>
+
+{% if show=='eligible' %}
+  <p class="text-xs text-slate-400 mb-3">Auto-rejected applicants are hidden. Switch to <b>Show all</b> to review them (and override if needed).</p>
+{% endif %}
+
+{% if apps %}
+<div class="overflow-hidden rounded-xl border border-slate-200">
+  <table class="w-full text-sm">
+    <thead class="bg-slate-50 text-slate-500 text-left">
+      <tr>
+        <th class="px-4 py-3 font-medium">#</th>
+        <th class="px-4 py-3 font-medium">Candidate</th>
+        <th class="px-4 py-3 font-medium">Fit</th>
+        <th class="px-4 py-3 font-medium">Coverage</th>
+        <th class="px-4 py-3 font-medium">Role conf.</th>
+        <th class="px-4 py-3 font-medium">Status</th>
+        <th class="px-4 py-3 font-medium">Matched skills</th>
+        <th class="px-4 py-3 font-medium">CV</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for a in apps %}
+      <tr class="bg-white">
+        <td class="px-4 py-3 text-slate-400">{{ loop.index }}</td>
+        <td class="px-4 py-3 font-medium text-slate-700">Candidate #{{ '%04d'|format(a['candidate_id']) }}</td>
+        <td class="px-4 py-3">
+          <div class="flex items-center gap-2">
+            <div class="w-20 h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full bg-brand-500" style="width: {{ '%.0f'|format((a['fit_score'] or 0)*100) }}%"></div>
+            </div>
+            <span class="text-slate-600 text-xs">{{ '%.0f'|format((a['fit_score'] or 0)*100) }}%</span>
+          </div>
+        </td>
+        <td class="px-4 py-3 text-slate-600">{{ '%.0f'|format((a['coverage'] or 0)*100) }}%</td>
+        <td class="px-4 py-3 text-slate-600">{{ '%.0f'|format((a['role_confidence'] or 0)*100) }}%</td>
+        <td class="px-4 py-3">
+          <span class="px-2 py-0.5 rounded-full text-xs
+            {{ 'bg-mint-50 text-mint-700' if a['status']=='Eligible' else 'bg-brand-50 text-brand-700' }}">
+            {{ a['status'] }}
+          </span>
+        </td>
+        <td class="px-4 py-3">
+          <div class="flex flex-wrap gap-1">
+            {% for s in (a['matched_skills'] or '').split(',') if s %}
+              <span class="px-1.5 py-0.5 rounded text-[11px] bg-mint-50 text-mint-600">{{ s.strip() }}</span>
+            {% else %}
+              <span class="text-slate-400 text-xs">-</span>
+            {% endfor %}
+          </div>
+        </td>
+        <td class="px-4 py-3">
+          <a href="{{ url_for('view_cv', app_id=a['id']) }}"
+             class="px-2.5 py-1 rounded-lg border border-brand-200 text-brand-600 text-xs hover:bg-brand-50 whitespace-nowrap">View CV</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-500">
+    No applicants yet for this job.
+  </div>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Candidate Dashboard{% endblock %}
+{% block content %}
+
+<!-- Stats -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <p class="text-sm text-slate-500">Applications</p>
+    <p class="text-2xl font-semibold text-slate-800">{{ stats.applications }}</p>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <p class="text-sm text-slate-500">Companies applied to</p>
+    <p class="text-2xl font-semibold text-brand-600">{{ stats.companies }}</p>
+  </div>
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <p class="text-sm text-slate-500">Unread notifications</p>
+    <p class="text-2xl font-semibold text-mint-600">{{ stats.unread }}</p>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Jobs + search -->
+  <section class="lg:col-span-2">
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-lg font-semibold text-slate-800">Available Jobs</h2>
+    </div>
+    <form method="get" class="mb-4">
+      <div class="flex gap-2">
+        <input name="q" value="{{ q }}" placeholder="Search by title, company, role or skill..."
+               class="flex-1 px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+        <button class="px-4 py-2 rounded-lg bg-brand-600 text-white text-sm hover:bg-brand-700">Search</button>
+        {% if q %}<a href="{{ url_for('candidate_dashboard') }}" class="px-3 py-2 rounded-lg border border-slate-300 text-sm text-slate-600">Clear</a>{% endif %}
+      </div>
+    </form>
+
+    {% if jobs %}
+    <div class="space-y-3">
+      {% for j in jobs %}
+      <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <div class="flex items-start justify-between">
+          <div>
+            <h3 class="font-semibold text-slate-800">{{ j['title'] }}</h3>
+            <p class="text-sm text-slate-500">{{ j['company'] }} &middot; <span class="text-brand-600">{{ j['target_role'] }}</span></p>
+          </div>
+          {% if j['id'] in applied_job_ids %}
+            <span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 text-slate-500">Applied</span>
+          {% endif %}
+        </div>
+        {% if j['description'] %}<p class="text-sm text-slate-600 mt-2">{{ j['description'] }}</p>{% endif %}
+        <div class="mt-3 flex flex-wrap gap-1.5">
+          {% for s in j['required_skills'].split(',') %}
+            <span class="px-2 py-0.5 rounded-md text-xs bg-slate-100 text-slate-600">{{ s.strip() }}</span>
+          {% endfor %}
+        </div>
+        {% if j['id'] not in applied_job_ids %}
+        <form method="post" action="{{ url_for('apply', job_id=j['id']) }}" enctype="multipart/form-data"
+              class="mt-4 flex items-center gap-2">
+          <input type="file" name="cv" accept=".pdf,.docx" required
+                 class="text-sm text-slate-600 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-brand-50 file:text-brand-700 file:text-sm hover:file:bg-brand-100">
+          <button class="px-4 py-1.5 rounded-lg bg-mint-600 text-white text-sm hover:bg-mint-700">Upload CV & Apply</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      <div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-slate-500">No jobs found.</div>
+    {% endif %}
+  </section>
+
+  <!-- Notifications -->
+  <aside>
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="text-lg font-semibold text-slate-800">Notifications</h2>
+      {% if stats.unread %}
+      <form method="post" action="{{ url_for('mark_read') }}">
+        <button class="text-xs text-brand-600 hover:underline">Mark all read</button>
+      </form>
+      {% endif %}
+    </div>
+    {% if notifications %}
+    <div class="space-y-3">
+      {% for n in notifications %}
+      <div class="bg-white rounded-xl border p-4 {{ 'border-brand-200' if n['is_read']==0 else 'border-slate-200' }}">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-medium text-slate-700">{{ n['title'] }}</span>
+          <span class="px-2 py-0.5 rounded-full text-xs
+            {{ 'bg-mint-50 text-mint-700' if n['status']=='Eligible' else 'bg-brand-50 text-brand-700' }}">
+            {{ n['status'] }}
+          </span>
+        </div>
+        <p class="text-xs text-slate-500 mt-0.5">{{ n['company'] }}</p>
+        <p class="text-sm text-slate-600 mt-2">{{ n['reason'] }}</p>
+        {% if n['status']=='Rejected' and n['missing_skills'] %}
+          <div class="mt-2 flex flex-wrap gap-1">
+            {% for s in n['missing_skills'].split(',') if s %}
+              <span class="px-1.5 py-0.5 rounded text-[11px] bg-brand-50 text-brand-600">+ {{ s.strip() }}</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+        {% if n['hr_decision'] %}
+          <div class="mt-3 p-2.5 rounded-lg border
+            {{ 'bg-mint-50 border-mint-200' if n['hr_decision']=='Interview' else 'bg-brand-50 border-brand-200' }}">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full text-xs
+                {{ 'bg-mint-100 text-mint-700' if n['hr_decision']=='Interview' else 'bg-brand-100 text-brand-700' }}">
+                {{ 'Selected for Interview' if n['hr_decision']=='Interview' else 'Not Selected' }}
+              </span>
+              <span class="text-[11px] text-slate-400">message from {{ n['company'] }}</span>
+            </div>
+            <p class="text-sm text-slate-700 mt-1.5">{{ n['hr_message'] }}</p>
+          </div>
+        {% endif %}
+        <div class="flex items-center justify-between mt-2">
+          <p class="text-[11px] text-slate-400">Fit score: {{ '%.0f'|format((n['fit_score'] or 0)*100) }}%</p>
+          <form method="post" action="{{ url_for('withdraw', app_id=n['id']) }}"
+                onsubmit="return confirm('Withdraw your application to {{ n['title'] }}?');">
+            <button class="text-[11px] text-slate-400 hover:text-brand-600 underline">Withdraw</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+      <div class="bg-white rounded-xl border border-slate-200 p-6 text-center text-sm text-slate-500">
+        No notifications yet. Apply to a job to get instant feedback.
+      </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
+

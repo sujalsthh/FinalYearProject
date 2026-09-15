@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Anonymized CV{% endblock %}
+{% block content %}
+
+<a href="{{ url_for('job_applicants', job_id=app['job_id']) }}" class="text-sm text-slate-500 hover:text-brand-600">&larr; Back to shortlist</a>
+
+<div class="bg-white rounded-xl border border-slate-200 p-5 mt-3 mb-5">
+  <div class="flex items-start justify-between">
+    <div>
+      <h1 class="text-xl font-semibold text-slate-800">Candidate #{{ '%04d'|format(app['candidate_id']) }}</h1>
+      <p class="text-sm text-slate-500">Applied to {{ app['title'] }} &middot; {{ app['company'] }}</p>
+    </div>
+    <span class="px-2.5 py-1 rounded-full text-xs
+      {{ 'bg-mint-50 text-mint-700' if app['status']=='Eligible' else 'bg-brand-50 text-brand-700' }}">
+      {{ app['status'] }} &middot; fit {{ '%.0f'|format((app['fit_score'] or 0)*100) }}%
+    </span>
+  </div>
+  <p class="text-xs text-slate-400 mt-3">
+    Personally identifiable information &mdash; <b>name</b>, <b>university</b> and <b>gender</b> &mdash;
+    has been removed by the NER bias-removal stage. The hiring manager evaluates skills and experience only.
+  </p>
+  <div class="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+    <span class="px-2 py-0.5 rounded bg-mint-50 text-brand-700">[NAME] masked</span>
+    <span class="px-2 py-0.5 rounded bg-mint-50 text-brand-700">[UNIVERSITY] masked</span>
+    <span class="px-2 py-0.5 rounded bg-mint-50 text-brand-700">[GENDER] masked</span>
+  </div>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 p-5">
+  <h2 class="text-sm font-semibold text-slate-600 mb-3">Anonymized Resume</h2>
+  <pre id="cv" class="whitespace-pre-wrap break-words text-sm text-slate-700 leading-relaxed font-sans">{{ anon }}</pre>
+</div>
+
+<!-- ===== HR decision: send selected / not selected to the candidate ===== -->
+<div class="bg-white rounded-xl border border-slate-200 p-5 mt-5">
+  <h2 class="text-sm font-semibold text-slate-600 mb-1">Hiring Decision</h2>
+  {% if app['hr_decision'] %}
+    <p class="text-xs text-slate-400 mb-3">
+      Current decision:
+      <span class="px-2 py-0.5 rounded-full text-xs
+        {{ 'bg-mint-100 text-mint-700' if app['hr_decision']=='Interview' else 'bg-brand-100 text-brand-700' }}">
+        {{ 'Selected for Interview' if app['hr_decision']=='Interview' else 'Not Selected' }}
+      </span>
+      &mdash; you can update it below.
+    </p>
+  {% else %}
+    <p class="text-xs text-slate-400 mb-3">Review the anonymized CV, then send your decision to the candidate.</p>
+  {% endif %}
+  <form method="post" action="{{ url_for('hr_decision', app_id=app['id']) }}" class="space-y-3">
+    <textarea name="message" rows="2" placeholder="Optional message to the candidate (a default is sent if left blank)..."
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 outline-none text-sm">{{ app['hr_message'] or '' }}</textarea>
+    <div class="flex gap-3">
+      <button name="decision" value="Interview"
+              class="px-4 py-2 rounded-lg bg-mint-500 text-white text-sm font-medium hover:bg-mint-600">
+        Select for Interview
+      </button>
+      <button name="decision" value="Not Selected"
+              class="px-4 py-2 rounded-lg bg-brand-600 text-white text-sm font-medium hover:bg-brand-700">
+        Not Selected
+      </button>
+    </div>
+  </form>
+</div>
+
+<script>
+  // highlight the redaction tokens so the bias removal is visually obvious
+  const el = document.getElementById('cv');
+  el.innerHTML = el.innerHTML.replace(/\[(NAME|UNIVERSITY|GENDER)\]/g,
+    '<mark class="bg-mint-100 text-brand-700 rounded px-1">[$1]</mark>');
+</script>
+{% endblock %}
+

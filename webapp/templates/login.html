@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto mt-10">
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+    <h1 class="text-xl font-semibold text-slate-800 mb-1">Welcome back</h1>
+    <p class="text-sm text-slate-500 mb-6">Log in to continue to FairScreen.</p>
+    <form method="post" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-slate-600 mb-1">Username</label>
+        <input name="username" required class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-slate-600 mb-1">Password</label>
+        <input name="password" type="password" required class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none">
+      </div>
+      <button class="w-full py-2.5 rounded-lg bg-brand-600 text-white font-medium hover:bg-brand-700">Log in</button>
+    </form>
+    <p class="text-sm text-slate-500 mt-5 text-center">
+      No account? <a href="{{ url_for('register') }}" class="text-brand-600 font-medium hover:underline">Sign up</a>
+    </p>
+  </div>
+  <div class="mt-4 text-xs text-slate-400 text-center">
+    Demo accounts &middot; HR: <b>techcorp_hr</b> / demo123 &middot; Candidate: <b>candidate1</b> / demo123
+  </div>
+</div>
+{% endblock %}
